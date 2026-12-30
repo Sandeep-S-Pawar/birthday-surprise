@@ -927,8 +927,40 @@
     function playPop() {
       if (!soundEnabled) return;
       ensureAudioCtx();
-      playNote(220, 0, 0.1, 0.14, "sine");
-      playNote(640, 0.03, 0.14, 0.09, "triangle");
+      const now = audioCtx.currentTime;
+
+      // 1. Loud deep bass boom
+      const osc = audioCtx.createOscillator();
+      const oscGain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + 0.45);
+      oscGain.gain.setValueAtTime(0.95, now); // Volume (up to 1.0)
+      oscGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+      osc.connect(oscGain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+
+      // 2. Loud burst + crackle noise
+      const bufferSize = Math.floor(audioCtx.sampleRate * 0.75);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(700, now);
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.8, now); // Volume (up to 1.0)
+      noiseGain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
+
+      noise.connect(filter).connect(noiseGain).connect(audioCtx.destination);
+      noise.start(now);
     }
 
     function playBirthdayMelody() {
@@ -941,7 +973,7 @@
         [261.6, 6.0, 0.3], [261.6, 6.35, 0.2], [523.3, 6.6, 0.45], [440.0, 7.1, 0.45], [349.2, 7.6, 0.45], [329.6, 8.1, 0.45], [293.7, 8.6, 0.65],
         [466.2, 9.4, 0.3], [466.2, 9.75, 0.2], [440.0, 10.0, 0.45], [349.2, 10.5, 0.45], [392.0, 11.0, 0.45], [349.2, 11.5, 0.9]
       ];
-      notes.forEach(([f, t, d]) => playNote(f, t, d, 0.075, "triangle"));
+      notes.forEach(([f, t, d]) => playNote(f, t, d, 0.035, "triangle"));
     }
 
     function toggleAudio(forceOn = false) {
