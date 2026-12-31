@@ -927,6 +927,13 @@
     function playPop() {
       if (!soundEnabled) return;
       ensureAudioCtx();
+      playNote(220, 0, 0.1, 0.14, "sine");
+      playNote(640, 0.03, 0.14, 0.09, "triangle");
+    }
+    
+    function playFireworkSound() {
+      if (!soundEnabled) return;
+      ensureAudioCtx();
       const now = audioCtx.currentTime;
 
       // 1. Loud deep bass boom
@@ -962,6 +969,7 @@
       noise.connect(filter).connect(noiseGain).connect(audioCtx.destination);
       noise.start(now);
     }
+
 
     function playBirthdayMelody() {
       if (!soundEnabled) return;
@@ -1071,7 +1079,7 @@
     }
 
     function fireGrandBurst() {
-      playPop();
+      playFireworkSound();
       spawnConfetti(canvas.width * (0.2 + Math.random() * 0.6), canvas.height * (0.18 + Math.random() * 0.35), 95);
     }
 
