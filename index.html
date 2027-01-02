@@ -1447,7 +1447,7 @@
       grid.innerHTML = memories
         .map((m, i) => {
           const media = m.customSrc
-            ? `<img src="${m.customSrc}" alt="${m.caption}" class="w-full h-52 object-cover rounded-lg" />`
+            ? `<img src="${m.customSrc}" alt="${m.caption}" class="w-full h-auto rounded-lg" />`
             : getArtSVG(m.colors, m.emoji);
           return `
             <div class="polaroid" style="transform: rotate(${m.rotate});" onclick="openLightbox(${i})">
